@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Birthday 🎂</title>
+
+<!-- Fonts: an elegant display serif for the big headline, a soft rounded sans for body text, and a handwritten script for the polaroid captions -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --sky:        #eaf4fb;   /* page background, palest blue */
+    --powder:     #d7ebfa;   /* soft blue panels */
+    --sea:        #bfe0f7;   /* medium pastel blue accent */
+    --dusk:       #6fa8d6;   /* deeper blue for text on light bg */
+    --ink:        #3a5a78;   /* headline / body ink, blue-grey not black */
+    --white:      #ffffff;
+    --glow:       #fff8e1;   /* warm candle glow */
+    --shadow:     rgba(111,168,214,0.35);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0;
+    background: var(--sky);
+    color: var(--ink);
+    font-family: 'Quicksand', sans-serif;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  h1,h2{
+    font-family: 'Playfair Display', serif;
+    margin: 0;
+  }
+
+  .script{
+    font-family: 'Caveat', cursive;
+  }
+
+  /* ---------- drifting cloud background ---------- */
+  #clouds{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .cloud{
+    position: absolute;
+    width: 140px;
+    height: 46px;
+    background: #ffffff;
+    border-radius: 100px;
+    opacity: 0.55;
+  }
+  .cloud::before,
+  .cloud::after{
+    content: "";
+    position: absolute;
+    background: #ffffff;
+    border-radius: 50%;
+  }
+  .cloud::before{ width: 70px; height: 70px; top: -34px; left: 16px; }
+  .cloud::after{  width: 52px; height: 52px; top: -24px; right: 14px; }
+
+  @keyframes drift{
+    from{ transform: translateX(-24vw); }
+    to{   transform: translateX(124vw); }
+  }
+
+  .cloud.c1{ top: 8%;  transform: scale(0.8);  animation: drift 70s linear infinite; }
+  .cloud.c2{ top: 22%; transform: scale(1.1);  animation: drift 95s linear infinite; animation-delay: -30s; opacity: 0.4; }
+  .cloud.c3{ top: 40%; transform: scale(0.65); animation: drift 55s linear infinite; animation-delay: -12s; opacity: 0.35; }
+  .cloud.c4{ top: 62%; transform: scale(1.3);  animation: drift 120s linear infinite; animation-delay: -60s; opacity: 0.3; }
+  .cloud.c5{ top: 78%; transform: scale(0.9);  animation: drift 80s linear infinite; animation-delay: -20s; opacity: 0.4; }
+
+  /* ---------- twinkling star / glitter background canvas ---------- */
+  #sparkle-canvas{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* =====================================================
+     HERO / FRONT PAGE
+  ===================================================== */
+  #hero{
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  #hero.hide{
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+
+  /* -------- background video --------
+     Replace "background-video.mp4" below with your own file name.
+     It plays muted + looped so it can autoplay in every browser. */
+  #bg-video{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    /* no color filter — video plays in its real, true colors */
+  }
+
+  #hero::after{
+    /* faint neutral dark gradient at the bottom only, just enough for the
+       buttons/hint to stay legible — doesn't tint the video's real colors */
+    content:"";
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.38) 100%);
+    z-index: 1;
+  }
+
+  .hero-inner{
+    position: relative;
+    z-index: 2;
+    padding: 2rem;
+    max-width: 640px;
+  }
+
+  .hero-inner h1{
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    color: #ffffff;
+    line-height: 1.25;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.55);
+    margin-bottom: 2.2rem;
+  }
+
+  .hero-inner h1 span{
+    display:block;
+    font-style: italic;
+    color: #eaf4fb;
+    font-size: 0.6em;
+    margin-top: 0.3rem;
+  }
+
+  .btn-row{
+    display: flex;
+    gap: 1.4rem;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    min-height: 90px;
+  }
+
+  .btn{
+    border: none;
+    border-radius: 999px;
+    padding: 0.9rem 2.3rem;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 20px var(--shadow);
+    transition: transform 0.15s ease;
+  }
+
+  .btn:active{ transform: scale(0.96); }
+
+  #yes-btn{
+    background: linear-gradient(135deg, var(--sea), var(--dusk));
+    color: var(--white);
+  }
+  #yes-btn:hover{ transform: translateY(-2px); }
+
+  #no-btn{
+    background: var(--white);
+    color: var(--dusk);
+    position: relative;
+    /* runs away on hover/tap via JS — position becomes 'fixed' once it starts moving */
+  }
+
+  .hint{
+    margin-top: 1.4rem;
+    font-size: 0.85rem;
+    color: #ffffff;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+    opacity: 0.9;
+  }
+
+  /* =====================================================
+     MAIN SURPRISE CONTENT (hidden until "Yes" is clicked)
+  ===================================================== */
+  #surprise{
+    position: relative;
+    z-index: 1;
+    display: none;
+    padding: 4.5rem 1.5rem 6rem;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+
+  #surprise.show{ display: block; opacity: 1; }
+
+  .fade-in{
+    opacity: 0;
+    transform: translateY(24px);
+    animation: fadeUp 1s ease forwards;
+  }
+  .fade-in.d1{ animation-delay: 0.1s; }
+  .fade-in.d2{ animation-delay: 0.4s; }
+  .fade-in.d3{ animation-delay: 0.7s; }
+
+  @keyframes fadeUp{
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .headline{
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  .subline{
+    color: var(--dusk);
+    font-size: 1.15rem;
+    margin-bottom: 3rem;
+  }
+
+  /* ---------- Birthday Cake ---------- */
+  .cake-wrap{
+    display:flex;
+    justify-content:center;
+    margin: 2rem 0 3.5rem;
+  }
+
+  .cake{
+    position: relative;
+    width: 220px;
+  }
+
+  .plate{
+    width: 260px;
+    height: 16px;
+    background: var(--sea);
+    border-radius: 50%;
+    margin-left: -20px;
+    box-shadow: 0 10px 18px var(--shadow);
+  }
+
+  .tier{
+    width: 220px;
+    border-radius: 10px;
+    margin: 0 auto;
+    box-shadow: inset 0 -8px 0 rgba(0,0,0,0.05);
+  }
+  .tier.bottom{
+    height: 70px;
+    background: linear-gradient(180deg, #f7fbff, var(--powder));
+  }
+  .tier.top{
+    width: 160px;
+    height: 55px;
+    background: linear-gradient(180deg, #ffffff, #eaf4fb);
+  }
+  .drip{
+    height: 14px;
+    background: var(--sea);
+    border-radius: 0 0 40% 40%;
+    margin-top: -4px;
+  }
+  .drip.top{ width: 160px; margin: -4px auto 0; }
+
+  .candles{
+    display:flex;
+    justify-content:center;
+    gap: 18px;
+    margin-bottom: -4px;
+  }
+
+  .candle{
+    width: 8px;
+    height: 34px;
+    background: repeating-linear-gradient(180deg, var(--sea) 0 6px, var(--white) 6px 12px);
+    border-radius: 3px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .flame{
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 18px;
+    background: radial-gradient(circle at 50% 70%, #fff6cf, #ffb84d 60%, #ff8a3d 100%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: 0 0 12px 4px var(--glow);
+    animation: flicker 1s infinite ease-in-out alternate;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  @keyframes flicker{
+    0%{ transform: translateX(-50%) scale(1) rotate(-3deg); }
+    100%{ transform: translateX(-50%) scale(1.15) rotate(3deg); }
+  }
+
+  .candle.blown .flame{
+    opacity: 0;
+    transform: translateX(-50%) scale(0.2);
+  }
+
+  .cake-hint{
+    font-size: 0.9rem;
+    color: var(--dusk);
+    margin-top: 0.8rem;
+    opacity: 0.85;
+  }
+
+  .blow-btn{
+    margin-top: 1.2rem;
+    background: linear-gradient(135deg, var(--sea), var(--dusk));
+    color: var(--white);
+  }
+  .blow-btn:disabled{
+    opacity: 0.55;
+    cursor: default;
+    transform: none;
+  }
+
+  /* ---------- Polaroid Gallery ---------- */
+  .gallery-title{
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    margin-bottom: 2.2rem;
+  }
+
+  .gallery{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.2rem 1.6rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .polaroid{
+    background: var(--white);
+    padding: 14px 14px 22px;
+    width: 210px;
+    border-radius: 4px;
+    box-shadow: 0 14px 24px var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .polaroid:hover{
+    transform: translateY(-6px) rotate(0deg) !important;
+    box-shadow: 0 20px 30px var(--shadow);
+    z-index: 2;
+  }
+  /* random little tilts for that scattered-on-a-desk feel */
+  .polaroid:nth-child(1){ transform: rotate(-4deg); }
+  .polaroid:nth-child(2){ transform: rotate(3deg); }
+  .polaroid:nth-child(3){ transform: rotate(-2deg); }
+  .polaroid:nth-child(4){ transform: rotate(5deg); }
+  .polaroid:nth-child(5){ transform: rotate(-5deg); }
+  .polaroid:nth-child(6){ transform: rotate(2deg); }
+
+  .polaroid img{
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    background: var(--powder);
+  }
+
+  /* ---------- Note / Letter section ---------- */
+  .note-wrap{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .note-btn{
+    background: linear-gradient(135deg, var(--sea), var(--dusk));
+    color: var(--white);
+  }
+
+  .note-card{
+    margin-top: 1.8rem;
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--powder);
+    border-radius: 14px;
+    padding: 2rem 1.8rem;
+    box-shadow: 0 18px 30px var(--shadow);
+    text-align: left;
+    transform: scale(0.85) translateY(14px);
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.5s ease, transform 0.5s ease, max-height 0.6s ease, padding 0.5s ease, margin 0.5s ease;
+  }
+
+  .note-card.open{
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    max-height: 600px;
+  }
+
+  .note-text{
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  footer{
+    margin-top: 4rem;
+    color: var(--dusk);
+    font-family: 'Caveat', cursive;
+    font-size: 1.4rem;
+  }
+
+  /* confetti pieces (spawned by JS) */
+  .confetti{
+    position: fixed;
+    top: -20px;
+    z-index: 5;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* cursor-trail sunflower / blue heart particles */
+  .trail-bit{
+    position: fixed;
+    z-index: 30;
+    pointer-events: none;
+    font-size: 1.2rem;
+    user-select: none;
+    will-change: transform, opacity;
+  }
+
+  /* ---------- Tablet / small laptop ---------- */
+  @media (max-width: 768px){
+    #surprise{ padding: 3.5rem 1.2rem 4.5rem; }
+    .gallery{ gap: 1.8rem 1.2rem; }
+    .cake{ width: 190px; }
+    .tier.bottom{ width: 190px; }
+    .plate{ width: 230px; margin-left: -20px; }
+  }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 480px){
+    .hero-inner{ padding: 1.5rem 1.2rem; }
+    .btn-row{ gap: 1rem; flex-wrap: wrap; }
+    .btn{ padding: 0.75rem 1.6rem; font-size: 0.92rem; }
+    .polaroid{ width: 44vw; padding: 10px 10px 18px; }
+    .polaroid img{ height: 44vw; }
+    .headline{ font-size: 1.9rem; }
+    .subline{ margin-bottom: 2rem; }
+    .cake{ width: 165px; }
+    .tier.bottom{ width: 165px; height: 58px; }
+    .tier.top{ width: 120px; height: 45px; }
+    .drip.top{ width: 120px; }
+    .plate{ width: 195px; height: 13px; margin-left: -15px; }
+    .candles{ gap: 12px; }
+    .note-card{ padding: 1.5rem 1.2rem; }
+    .note-text{ font-size: 1.3rem; }
+  }
+
+  /* ---------- Very small phones ---------- */
+  @media (max-width: 340px){
+    .btn-row{ flex-direction: column; }
+    .polaroid{ width: 70vw; }
+    .polaroid img{ height: 70vw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- soft drifting clouds, sit behind everything else -->
+<div id="clouds" aria-hidden="true">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="cloud c5"></div>
+</div>
+
+<!-- twinkling stars / glitter, drawn on canvas, sits behind everything -->
+<canvas id="sparkle-canvas"></canvas>
+
+<!-- =====================================================
+     HERO SECTION
+====================================================== -->
+<section id="hero">
+
+  <!-- REPLACE "background-video.mp4" with your own video file, placed in the same folder as this HTML file -->
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="background-video.mp4" type="video/mp4">
+  </video>
+
+  <div class="hero-inner">
+    <h1>Do you want to see your<span>birthday surprise, Deepsika? 🎈</span></h1>
+
+    <div class="btn-row" id="btn-row">
+      <button class="btn" id="yes-btn">Yes 💙</button>
+      <button class="btn" id="no-btn">No</button>
+    </div>
+
+    <p class="hint">(hint: there's only one right answer 👀)</p>
+  </div>
+</section>
+
+<!-- REPLACE "birthday-song.mp3" with your own audio file, placed in the same folder as this HTML file -->
+<audio id="bday-audio" loop>
+  <source src="birthday-song.mp3" type="audio/mpeg">
+</audio>
+
+<!-- =====================================================
+     SURPRISE CONTENT — hidden until "Yes" is clicked
+====================================================== -->
+<section id="surprise">
+
+  <h2 class="headline fade-in d1">Happy Birthday, Deepsika! 🎂💙</h2>
+  <p class="subline fade-in d2">Make a wish and blow out the candles ✨</p>
+
+  <div class="cake-wrap fade-in d3">
+    <div class="cake">
+      <div class="candles" id="candles">
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+      </div>
+      <div class="tier top"></div>
+      <div class="drip top"></div>
+      <div class="tier bottom"></div>
+      <div class="drip"></div>
+      <div class="plate"></div>
+    </div>
+  </div>
+  <p class="cake-hint fade-in d3" id="cake-hint">tap each candle, or use the button below</p>
+  <button class="btn blow-btn fade-in d3" id="blow-btn">Blow out the candles 🕯️</button>
+
+  <h2 class="gallery-title fade-in d3">our favorite moments 💫</h2>
+
+  <div class="gallery fade-in d3">
+    <!-- Each polaroid is one photo. Replace the src and caption text with your own.
+         To add more photos, copy a .polaroid block and update the file name + caption. -->
+    <figure class="polaroid">
+      <img src="photo1.jpg" alt="Birthday girl">
+    </figure>
+    <figure class="polaroid">
+      <img src="photo2.jpg" alt="Golden hour">
+    </figure>
+    <figure class="polaroid">
+      <img src="photo3.jpg" alt="Best memories">
+    </figure>
+    <!-- Example placeholder slot — add photo4.jpg the same way -->
+    <!--
+    <figure class="polaroid">
+      <img src="photo4.jpg" alt="Add your photo">
+    </figure>
+    -->
+  </div>
+
+  <h2 class="gallery-title fade-in d3">a little note for you 💌</h2>
+
+  <div class="note-wrap fade-in d3">
+    <button class="btn note-btn" id="note-btn">Open the envelope 💌</button>
+
+    <!-- Replace the text below with your own birthday message -->
+    <div class="note-card" id="note-card">
+      <p class="note-text">
+        Dear Deepsika, 🌻💙<br><br>
+        Happy birthday! I hope today is filled with everything that makes you smile.
+        Thank you for being such a wonderful friend — your kindness and your smile
+        make everything better. Here's to another year of good memories, silly
+        laughs, and so much love headed your way.<br><br>
+        Love you lots, [Your name] 🩵🌻
+      </p>
+    </div>
+  </div>
+
+  <footer>wishing you the happiest of days 🩵</footer>
+</section>
+
+<script>
+/* =====================================================
+   1) TWINKLING STAR / GLITTER BACKGROUND
+===================================================== */
+const canvas = document.getElementById('sparkle-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = document.documentElement.scrollHeight;
+}
+function makeStars(){
+  const count = Math.floor((canvas.width * canvas.height) / 18000);
+  stars = Array.from({length: count}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.6 + 0.4,
+    speed: Math.random() * 0.015 + 0.005,
+    phase: Math.random() * Math.PI * 2
+  }));
+}
+resizeCanvas();
+makeStars();
+window.addEventListener('resize', () => { resizeCanvas(); makeStars(); });
+
+function drawStars(t){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s => {
+    const twinkle = Math.sin(t * s.speed + s.phase) * 0.5 + 0.5;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,255,255,${0.25 + twinkle * 0.6})`;
+    ctx.shadowColor = 'rgba(191,224,247,0.9)';
+    ctx.shadowBlur = 6;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+/* =====================================================
+   2) "NO" BUTTON RUNS AWAY
+===================================================== */
+const noBtn = document.getElementById('no-btn');
+const btnRow = document.getElementById('btn-row');
+
+function dodge(){
+  const margin = 60;
+  const maxX = window.innerWidth - noBtn.offsetWidth - margin;
+  const maxY = window.innerHeight - noBtn.offsetHeight - margin;
+  const x = Math.max(margin, Math.random() * maxX);
+  const y = Math.max(margin, Math.random() * maxY);
+
+  noBtn.style.position = 'fixed';
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+  noBtn.style.zIndex = 20;
+}
+
+noBtn.addEventListener('mouseenter', dodge);
+noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodge(); }, {passive:false});
+noBtn.addEventListener('click', (e) => { e.preventDefault(); dodge(); });
+
+/* =====================================================
+   3) MUSIC — starts on the very first tap/click anywhere
+      on the page (including the Yes/No hero), not just Yes.
+      Browsers require a user gesture before audio can play
+      with sound, so we listen once for the first interaction.
+===================================================== */
+const audio = document.getElementById('bday-audio');
+let audioStarted = false;
+
+function startAudio(){
+  if (audioStarted) return;
+  audio.play().then(() => { audioStarted = true; })
+    .catch(() => { /* file may be missing until you add birthday-song.mp3 */ });
+}
+
+document.addEventListener('click', startAudio, { once: true });
+document.addEventListener('touchstart', startAudio, { once: true });
+
+/* =====================================================
+   4) "YES" BUTTON REVEALS THE SURPRISE
+===================================================== */
+const yesBtn = document.getElementById('yes-btn');
+const hero = document.getElementById('hero');
+const surprise = document.getElementById('surprise');
+
+yesBtn.addEventListener('click', () => {
+  startAudio(); // in case this is the very first interaction
+
+  hero.classList.add('hide');           // fade + zoom the hero out
+  setTimeout(() => {
+    hero.style.display = 'none';
+    surprise.style.display = 'block';
+    requestAnimationFrame(() => {
+      surprise.classList.add('show');   // fade the surprise in
+      window.scrollTo({top:0, behavior:'instant'});
+      launchConfetti(60);
+    });
+  }, 800); // matches the #hero transition duration
+});
+
+/* =====================================================
+   4) CANDLES — click to blow out, confetti burst when all are out
+===================================================== */
+const candles = document.querySelectorAll('.candle');
+const cakeHint = document.getElementById('cake-hint');
+const blowBtn = document.getElementById('blow-btn');
+
+function checkAllBlown(){
+  const allBlown = [...candles].every(c => c.classList.contains('blown'));
+  if (allBlown){
+    cakeHint.textContent = 'wish granted 🩵✨';
+    blowBtn.disabled = true;
+    blowBtn.textContent = 'All candles out 🎉';
+    launchConfetti(120);
+  }
+}
+
+candles.forEach(candle => {
+  candle.addEventListener('click', () => {
+    candle.classList.add('blown');
+    checkAllBlown();
+  });
+});
+
+blowBtn.addEventListener('click', () => {
+  candles.forEach(c => c.classList.add('blown'));
+  checkAllBlown();
+});
+
+/* =====================================================
+   5) NOTE / LETTER — click to open or close
+===================================================== */
+const noteBtn = document.getElementById('note-btn');
+const noteCard = document.getElementById('note-card');
+
+noteBtn.addEventListener('click', () => {
+  const isOpen = noteCard.classList.toggle('open');
+  noteBtn.textContent = isOpen ? 'Close the letter' : 'Open the envelope 💌';
+  if (isOpen){
+    noteCard.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+});
+
+/* =====================================================
+   7) CURSOR TRAIL — sunflowers 🌻 and blue hearts 💙
+      follow the mouse / finger as a little love touch
+===================================================== */
+const trailEmojis = ['🌻', '💙'];
+let lastTrailTime = 0;
+
+function spawnTrailBit(x, y){
+  const now = Date.now();
+  if (now - lastTrailTime < 60) return; // throttle so it doesn't flood the page
+  lastTrailTime = now;
+
+  const bit = document.createElement('div');
+  bit.className = 'trail-bit';
+  bit.textContent = trailEmojis[Math.floor(Math.random() * trailEmojis.length)];
+  bit.style.left = (x - 10) + 'px';
+  bit.style.top = (y - 10) + 'px';
+  document.body.appendChild(bit);
+
+  const drift = (Math.random() - 0.5) * 60;
+  const rise = Math.random() * 40 + 50;
+  const spin = (Math.random() - 0.5) * 60;
+
+  bit.animate([
+    { transform: `translate(0,0) rotate(0deg) scale(1)`, opacity: 1 },
+    { transform: `translate(${drift}px, -${rise}px) rotate(${spin}deg) scale(0.7)`, opacity: 0 }
+  ], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+
+  setTimeout(() => bit.remove(), 950);
+}
+
+window.addEventListener('mousemove', (e) => spawnTrailBit(e.clientX, e.clientY));
+window.addEventListener('touchmove', (e) => {
+  const t = e.touches[0];
+  if (t) spawnTrailBit(t.clientX, t.clientY);
+}, { passive: true });
+
+/* =====================================================
+   8) CONFETTI BURST
+===================================================== */
+const confettiColors = ['#bfe0f7', '#eaf4fb', '#ffffff', '#6fa8d6', '#d7ebfa', '#ffc9de'];
+
+function launchConfetti(amount){
+  for (let i = 0; i < amount; i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti';
+    const size = Math.random() * 8 + 5;
+    piece.style.width = size + 'px';
+    piece.style.height = (size * 0.4) + 'px';
+    piece.style.left = Math.random() * window.innerWidth + 'px';
+    piece.style.background = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+    piece.style.opacity = Math.random() * 0.5 + 0.5;
+    document.body.appendChild(piece);
+
+    const duration = Math.random() * 2000 + 2500;
+    const drift = (Math.random() - 0.5) * 200;
+    const rotation = Math.random() * 720 - 360;
+
+    piece.animate([
+      { transform: `translate(0,0) rotate(0deg)`, offset: 0 },
+      { transform: `translate(${drift}px, ${window.innerHeight + 40}px) rotate(${rotation}deg)`, offset: 1 }
+    ], { duration, easing: 'ease-in', fill: 'forwards' });
+
+    setTimeout(() => piece.remove(), duration + 100);
+  }
+}
+</script>
+
+</body>
+</html>
